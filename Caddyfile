@@ -3,8 +3,8 @@
 # routes by subdomain. Set BASE_DOMAIN in .env (default marrvel.org); for local
 # testing use BASE_DOMAIN=localhost (internal, locally-trusted certs).
 
-# marrvel.org -> this stack's server container
-{$BASE_DOMAIN:marrvel.org} {
+# marrvel.org, api.marrvel.org and beta.marrvel.org -> this stack's server container
+{$BASE_DOMAIN:marrvel.org}, api.{$BASE_DOMAIN:marrvel.org}, beta.{$BASE_DOMAIN:marrvel.org} {
 	encode zstd gzip
 
 	# Large VCF uploads and slow annotation queries
