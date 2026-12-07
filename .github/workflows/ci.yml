@@ -61,11 +61,16 @@ jobs:
         run: |
           echo "LOCAL_BASE=${{ secrets.LOCAL_BASE }}" >> .env
           echo "LOCAL_LIFTOVER=${{ secrets.LOCAL_LIFTOVER }}" >> .env
+          # Optional repo variable; empty falls back to marrvel.org in docker-compose.yml
+          echo "BASE_DOMAIN=${{ vars.BASE_DOMAIN }}" >> .env
 
       - name: Pull image from docker hub & run
         run: |
           docker pull ${{ secrets.DOCKER_USERNAME }}/marrvel-client
           docker compose run --rm client
           docker pull ${{ secrets.DOCKER_USERNAME }}/marrvel-server
+          docker pull caddy:2
           docker compose down
-          docker compose up -d server
+          # Caddy (TLS + subdomain routing) must be up for the site to be reachable.
+          # Host nginx must be stopped first: it would hold ports 80/443.
+          docker compose up -d server caddy
