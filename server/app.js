@@ -3,6 +3,9 @@ global.Promise = require('bluebird');
 const express = require('express');
 const app = express();
 
+// TLS is terminated by Caddy (reverse proxy); trust its X-Forwarded-* headers
+app.set('trust proxy', true);
+
 const path = require('path');
 const bodyParser = require('body-parser');
 const glob = require('glob');

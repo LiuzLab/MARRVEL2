@@ -15,6 +15,30 @@ services:
       - "${LOCAL_BASE}/config:/tmp/config"
       - "${LOCAL_BASE}/transvar.download:/root/.transvar.download"
       - "${LOCAL_LIFTOVER}:/liftover"
-    ports:
-      - "8080:8080"
+    expose:
+      - "8080"
     command: sh -c "cp -r /tmp/config/* /MARRVEL/server/config/ && npm start"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - server
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      # Base domain; Caddy gets a Let's Encrypt cert for it and each subdomain
+      BASE_DOMAIN: "${BASE_DOMAIN:-marrvel.org}"
+    extra_hosts:
+      # lets Caddy reach apps listening on the EC2 host (v1 :8000, ontocat :8888, ...)
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - "./Caddyfile:/etc/caddy/Caddyfile:ro"
+      - caddy_data:/data      # persists certificates/ACME account
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
