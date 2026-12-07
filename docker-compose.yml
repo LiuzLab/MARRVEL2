@@ -29,8 +29,11 @@ services:
       - "443:443"
       - "443:443/udp"
     environment:
-      # Public hostname Caddy obtains a Let's Encrypt certificate for
-      SITE_ADDRESS: "${SITE_ADDRESS:-marrvel.org}"
+      # Base domain; Caddy gets a Let's Encrypt cert for it and each subdomain
+      BASE_DOMAIN: "${BASE_DOMAIN:-marrvel.org}"
+    extra_hosts:
+      # lets Caddy reach apps listening on the EC2 host (v1 :8000, ontocat :8888, ...)
+      - "host.docker.internal:host-gateway"
     volumes:
       - "./Caddyfile:/etc/caddy/Caddyfile:ro"
       - caddy_data:/data      # persists certificates/ACME account

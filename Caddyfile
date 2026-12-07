@@ -1,7 +1,10 @@
-# Caddy automatically obtains/renews a certificate for this host and
-# redirects HTTP -> HTTPS. For local testing use SITE_ADDRESS=localhost
-# (Caddy issues a locally-trusted internal cert).
-{$SITE_ADDRESS:marrvel.org} {
+# Caddy replaces the host nginx as the public entry point: it terminates TLS,
+# obtains/renews a Let's Encrypt cert per hostname, redirects HTTP -> HTTPS and
+# routes by subdomain. Set BASE_DOMAIN in .env (default marrvel.org); for local
+# testing use BASE_DOMAIN=localhost (internal, locally-trusted certs).
+
+# marrvel.org -> this stack's server container
+{$BASE_DOMAIN:marrvel.org} {
 	encode zstd gzip
 
 	# Large VCF uploads and slow annotation queries
@@ -15,3 +18,20 @@
 		}
 	}
 }
+
+# Other apps previously proxied by nginx. They run outside this compose file,
+# listening on host ports, so reach them via the Docker host gateway.
+v1.{$BASE_DOMAIN:marrvel.org} {
+	encode zstd gzip
+	reverse_proxy host.docker.internal:8000
+}
+
+ontocat.{$BASE_DOMAIN:marrvel.org} {
+	encode zstd gzip
+	reverse_proxy host.docker.internal:8888
+}
+
+# Add further subdomains the same way, e.g.:
+# other.{$BASE_DOMAIN:marrvel.org} {
+#	reverse_proxy host.docker.internal:PORT
+# }
