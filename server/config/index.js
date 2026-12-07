@@ -116,7 +116,5 @@ config[env].liftoverCmdTool = {
   }
 };
 
-config[env].https = require(path.join(rootPath, 'config/https', `${env}.json`));
-
 module.exports = config[env];
 

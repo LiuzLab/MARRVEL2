@@ -1,0 +1,17 @@
+# Caddy automatically obtains/renews a certificate for this host and
+# redirects HTTP -> HTTPS. For local testing use SITE_ADDRESS=localhost
+# (Caddy issues a locally-trusted internal cert).
+{$SITE_ADDRESS:marrvel.org} {
+	encode zstd gzip
+
+	# Large VCF uploads and slow annotation queries
+	request_body {
+		max_size 500MB
+	}
+
+	reverse_proxy server:8080 {
+		transport http {
+			response_header_timeout 10m
+		}
+	}
+}
