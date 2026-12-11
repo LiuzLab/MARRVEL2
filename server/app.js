@@ -30,6 +30,9 @@ app.use((req, res, next) => {
   next();
 });
 
+// Usage event logging (web / MCP / direct API)
+app.use(require('./utils/usage-logger'));
+
 // Use routers for API
 const routes = glob.sync(`${config.root}/routers/*.js`);
 routes.forEach((router) => {
